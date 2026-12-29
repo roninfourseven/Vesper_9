@@ -8,34 +8,37 @@ if [ ! -x "$JAVA_HOME_BIN/jpackage" ]; then
     JAVA_HOME_BIN="$(dirname "$(which jpackage)")"
 fi
 
-echo "Compiling Bigger_Adventure..."
+APP_NAME="Station Vesper-9 - The Slow Fall"
+JAR_NAME="Vesper9TheSlowFall.jar"
+
+echo "Compiling STATION VESPER-9: The Slow Fall..."
 rm -rf out dist/input dist/mac
 mkdir -p out dist/input dist/mac
 
 "$JAVA_HOME_BIN/javac" -d out src/*.java
-"$JAVA_HOME_BIN/jar" --create --file dist/BiggerAdventure.jar --main-class Main -C out .
-cp dist/BiggerAdventure.jar dist/input/
+"$JAVA_HOME_BIN/jar" --create --file "dist/$JAR_NAME" --main-class Main -C out .
+cp "dist/$JAR_NAME" dist/input/
 
 echo "Packaging self-contained macOS app-image..."
 "$JAVA_HOME_BIN/jpackage" \
     --type app-image \
-    --name BiggerAdventure \
+    --name "$APP_NAME" \
     --input dist/input \
-    --main-jar BiggerAdventure.jar \
+    --main-jar "$JAR_NAME" \
     --main-class Main \
     --dest dist/mac \
     --add-modules java.base \
     --app-version 1.0.0 \
-    --description "Station Vesper-9: Bigger Adventure"
+    --description "STATION VESPER-9: The Slow Fall"
 
-cat > "dist/mac/Play BiggerAdventure.command" <<'EOF'
+cat > "dist/mac/Play Station Vesper-9 - The Slow Fall.command" <<'EOF'
 #!/bin/bash
 cd "$(dirname "$0")"
-exec "./BiggerAdventure.app/Contents/MacOS/BiggerAdventure"
+exec "./Station Vesper-9 - The Slow Fall.app/Contents/MacOS/Station Vesper-9 - The Slow Fall"
 EOF
-chmod +x "dist/mac/Play BiggerAdventure.command"
+chmod +x "dist/mac/Play Station Vesper-9 - The Slow Fall.command"
 
 rm -rf dist/input
 echo "Done! macOS executable created at:"
-echo "  dist/mac/BiggerAdventure.app/Contents/MacOS/BiggerAdventure"
-echo "  dist/mac/Play BiggerAdventure.command (double-clickable in Finder)"
+echo "  dist/mac/$APP_NAME.app/Contents/MacOS/$APP_NAME"
+echo "  dist/mac/Play $APP_NAME.command (double-clickable in Finder)"

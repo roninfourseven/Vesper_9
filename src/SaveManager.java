@@ -14,12 +14,13 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Handles saving and loading Bigger Adventure (Station Vesper-9) state to plain-text save files.
+ * Handles saving and loading STATION VESPER-9: The Slow Fall state to plain-text save files.
  * Guarantees idempotent item preservation across save/load cycles (no re-randomization on load).
  */
 public final class SaveManager {
     public static final String DEFAULT_SAVE_FILE = "savegame.sav";
-    private static final String HEADER = "VESPER9_BIGGER_SAVE_V1";
+    private static final String HEADER = "VESPER9_SLOW_FALL_SAVE_V1";
+    private static final String LEGACY_HEADER = "VESPER9_BIGGER_SAVE_V1";
     private static final String FOOTER = "END_SAVE";
 
     public record LoadedState(
@@ -65,7 +66,7 @@ public final class SaveManager {
             Files.createDirectories(parent);
         }
 
-        Path tempFile = Files.createTempFile(parent, ".vesper9-bigger-save-", ".tmp");
+        Path tempFile = Files.createTempFile(parent, ".vesper9-slowfall-save-", ".tmp");
         try {
             Files.write(tempFile, lines, StandardCharsets.UTF_8);
             try {
@@ -171,7 +172,8 @@ public final class SaveManager {
         if (rawLines.size() < 3) {
             throw new IOException("Invalid or truncated save file.");
         }
-        if (!HEADER.equals(rawLines.get(0))) {
+        String firstLine = rawLines.get(0);
+        if (!HEADER.equals(firstLine) && !LEGACY_HEADER.equals(firstLine)) {
             throw new IOException("Unrecognized save file format.");
         }
         if (!FOOTER.equals(rawLines.get(rawLines.size() - 1))) {

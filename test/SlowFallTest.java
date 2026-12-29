@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 
-public class BiggerAdventureTest {
+public class SlowFallTest {
     public static void main(String[] args) throws Exception {
         testMapGeometryAndIntegrityAcrossSeeds();
         testRandomItemPlacementAcrossFreshStarts();
@@ -21,7 +21,7 @@ public class BiggerAdventureTest {
         testMidCombatSaveLoadAndFleeDefend();
         testStalkerMovesCloserOverTurns();
         testFullPlaythroughVictory();
-        System.out.println("ALL BIGGER ADVENTURE TESTS PASSED!");
+        System.out.println("ALL STATION VESPER-9: THE SLOW FALL TESTS PASSED!");
     }
 
     private static void assertTrue(boolean cond, String msg) {
@@ -68,7 +68,7 @@ public class BiggerAdventureTest {
     }
 
     private static void testSaveLoadIdempotency() throws Exception {
-        Path tempDir = Files.createTempDirectory("bigger-adv-save-test");
+        Path tempDir = Files.createTempDirectory("slowfall-save-test");
         Path save1 = tempDir.resolve("slot1.sav");
         Path save2 = tempDir.resolve("slot2.sav");
 
@@ -76,7 +76,6 @@ public class BiggerAdventureTest {
         Game game = new Game(new ByteArrayInputStream(new byte[0]), new PrintStream(outBuf), 424242L);
         Map<String, String> initialSnapshot = snapshotRoomItems(game.getMap());
 
-        // Move to a neighbor and pick up an item if present, or find the nearest room with an item
         Location itemRoom = findNearestReachableRoomWithItem(game.getMap(), game.getCurrentLocation());
         walkTo(game, itemRoom);
         if (!game.getCurrentLocation().getItems().isEmpty()) {
@@ -84,11 +83,9 @@ public class BiggerAdventureTest {
             game.handleCommand("take " + picked.getName());
         }
 
-        // Save state
         game.handleCommand("save " + save1);
         assertTrue(Files.exists(save1), "Save file must exist");
 
-        // Load into a completely different fresh-seed Game instance
         Game loadedGame = new Game(new ByteArrayInputStream(new byte[0]), new PrintStream(outBuf), 999999L);
         Map<String, String> differentFreshSnapshot = snapshotRoomItems(loadedGame.getMap());
         assertTrue(!initialSnapshot.equals(differentFreshSnapshot), "Fresh game should have different item layout");
@@ -102,7 +99,6 @@ public class BiggerAdventureTest {
         assertEquals(snapshotRoomItems(game.getMap()), snapshotRoomItems(loadedGame.getMap()),
                 "Room item placements must be idempotent after load");
 
-        // Save again from loadedGame -> must produce identical save file bytes!
         loadedGame.handleCommand("save " + save2);
         String bytes1 = Files.readString(save1, StandardCharsets.UTF_8);
         String bytes2 = Files.readString(save2, StandardCharsets.UTF_8);
@@ -115,12 +111,10 @@ public class BiggerAdventureTest {
     }
 
     private static void testCombatBothSidesCanWinOrLose() {
-        // Case A: Player equipped with strong gear defeats Stalker
         int playerWins = 0;
         for (long seed = 10; seed < 25; seed++) {
             ByteArrayOutputStream outBuf = new ByteArrayOutputStream();
             Game game = new Game(new ByteArrayInputStream(new byte[0]), new PrintStream(outBuf), seed);
-            // Move Stalker to player room and equip strong gear from catalog
             Item rifle = game.getMap().getItemCatalog().get("arc_rifle");
             Item exo = game.getMap().getItemCatalog().get("exo_rig");
             Item stim = game.getMap().getItemCatalog().get("nano_stim_1");
@@ -151,7 +145,6 @@ public class BiggerAdventureTest {
         }
         assertTrue(playerWins > 0, "Equipped player must be able to win combat");
 
-        // Case B: Unprepared/unarmed player can lose to Stalker
         int stalkerWins = 0;
         for (long seed = 10; seed < 25; seed++) {
             ByteArrayOutputStream outBuf = new ByteArrayOutputStream();
@@ -167,12 +160,12 @@ public class BiggerAdventureTest {
             }
         }
         assertTrue(stalkerWins > 0, "Stalker must be able to defeat an unprepared player");
-        System.out.println("[PASS] D&D turn-based combat verified: player wins=" + playerWins
+        System.out.println("[PASS] Turn-based combat verified: player wins=" + playerWins
                 + "/15 (geared), stalker wins=" + stalkerWins + "/15 (unarmed)");
     }
 
     private static void testMidCombatSaveLoadAndFleeDefend() throws Exception {
-        Path tempDir = Files.createTempDirectory("bigger-adv-combat-save");
+        Path tempDir = Files.createTempDirectory("slowfall-combat-save");
         Path savePath = tempDir.resolve("combat.sav");
 
         ByteArrayOutputStream outBuf = new ByteArrayOutputStream();
@@ -192,7 +185,6 @@ public class BiggerAdventureTest {
             assertEquals(game.getPlayer().getHp(), reloaded.getPlayer().getHp(), "Player HP preserved");
             assertEquals(game.getStalker().getHp(), reloaded.getStalker().getHp(), "Stalker HP preserved");
 
-            // Test flee until escaped or defeated
             int tries = 0;
             while (reloaded.getCombat().isInCombat() && reloaded.isRunning() && tries++ < 15) {
                 reloaded.handleCommand("flee");
@@ -225,18 +217,15 @@ public class BiggerAdventureTest {
     private static void testFullPlaythroughVictory() {
         ByteArrayOutputStream outBuf = new ByteArrayOutputStream();
         Game game = new Game(new ByteArrayInputStream(new byte[0]), new PrintStream(outBuf), 314159L);
-        // Disable stalker ambush randomness for deterministic full-puzzle routing test by slaying or moving away if engaged
         game.getStalker().setAlive(false);
 
         int steps = 0;
         while (!game.isVictory() && steps++ < 400) {
-            // Pick up any puzzle items in current room
             List<Item> roomItems = List.copyOf(game.getCurrentLocation().getItems());
             for (Item item : roomItems) {
                 game.handleCommand("take " + item.getName());
             }
 
-            // Solve problem in current room if we have the item
             Problem p = game.getCurrentLocation().getProblem();
             if (p != null && !p.isSolved()) {
                 Item needed = findInInventoryById(game.getInventory(), p.getRequiredItemId());
@@ -248,14 +237,12 @@ public class BiggerAdventureTest {
                 }
             }
 
-            // Find nearest open target: room with item OR room with solvable unsolved problem
             Location target = findNextObjective(game);
             assertTrue(target != null, "Must always have a reachable objective before victory");
             walkOneStepToward(game, target);
         }
 
         assertTrue(game.isVictory(), "Simulated full playthrough must achieve Escape Pod victory");
-        // Verify map command prints without error
         game.handleCommand("map");
         String output = outBuf.toString(StandardCharsets.UTF_8);
         assertTrue(output.contains("ESCAPE POD LAUNCHED"), "Victory banner should be printed");

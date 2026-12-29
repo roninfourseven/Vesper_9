@@ -277,7 +277,7 @@ public class Game {
 
     private void printIntro() {
         out.println("=================================================================");
-        out.println("                STATION VESPER-9: BIGGER ADVENTURE");
+        out.println("                STATION VESPER-9: The Slow Fall");
         out.println("=================================================================");
         out.println("You wake gasping in freezing darkness as red emergency strobes");
         out.println("flash across frosted cryo-glass. The deck shudders beneath you.");
