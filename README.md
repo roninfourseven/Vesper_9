@@ -6,7 +6,7 @@ A Java text-based sci-fi survival horror adventure set aboard a dying orbital st
 
 ## About the Adventure
 
-You awaken alone in **Cryo Bay Alpha**, inside the last stasis pod to fail. Red emergency strobes pulse through drifting cryo-mist, hull plates groan under upper-atmosphere drag, and sixteen crew telemetry readouts have already flatlined. The station's long-range comms beacon has been severed, the corridors are scarred by deep claw gouges, and something called **Specimen X-9** is hunting through the dark.
+You awaken alone in **Cryo Bay Alpha**, inside the last stasis pod to fail. Red emergency strobes pulse through drifting cryo-mist, hull plates groan under upper-atmosphere drag, and sixteen crew telemetry readouts have already flatlined. The station's long-range comms beacon has been severed, the corridors are scarred by deep claw marks, and something called **Specimen X-9** is hunting through the dark.
 
 **Station Vesper 9: The slow fall** blends classic room-by-room text exploration with randomized, guaranteed-solvable item placement, a fog-of-war deck map, and d20 turn-based survival combat.
 
