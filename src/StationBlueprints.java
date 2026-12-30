@@ -38,7 +38,7 @@ public final class StationBlueprints {
                 r(1, 11, 3, "Quarantine Observation", "Tinted observation windows overlook empty stainless restraint tables and snapped leather-weave harnesses. Deep fingernail scratches scar the sill on this side of the glass."),
                 r(1, 12, 3, "Virology Wet Lab", "Broken centrifuges and spilled agar dishes crunch softly beneath your boots in the dim amber glow. Dark tendrils of dried bio-sludge stain the sink drains and fume hoods."),
                 r(1, 13, 3, "Cryo-Tissue Bank", "Wraithlike plumes of liquid nitrogen vapor spill lazily from ruptured stainless storage dewars. Frozen sample racks rattle lightly whenever the station lists deeper into the gravity well."),
-                r(1, 14, 3, "Xeno-Autopsy Suite", "Suspended halogen lamps sway like pendulums above deep, jagged talon gouges carved straight through an alloy dissection slab. Whatever they brought aboard did not stay dead on the table."),
+                r(1, 14, 3, "Xeno-Autopsy Suite", "Suspended halogen lamps sway like pendulums above deep, jagged claw marks carved straight through an alloy dissection slab. Whatever they brought aboard did not stay dead on the table."),
                 r(1, 15, 3, "Incinerator Chute", "Charred bio-hazard bags and melted sample canisters choke the mouth of a blackened thermal disposal shaft. The faint stench of burnt chitin and scorched insulation lingers in the stagnant air."),
 
                 // === ROW 2 (15 rooms: R0 2,0..2,5 | R5 2,6..2,9 | R0 2,10..2,12 | R3 2,13..2,14) ===
